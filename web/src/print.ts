@@ -12,6 +12,7 @@ import TileWMS from "ol/source/TileWMS";
 import type { Basemap, ProjectConfig } from "./types";
 import { basemapLayer, ensureBasemapProjections, tileGridFor } from "./tiles";
 import { tileFormats } from "./components/MapView";
+import { blendClass, compositeOperation, vectorImages } from "./vectorImages";
 
 export type Paper = "A4" | "A3";
 export type Orientation = "landscape" | "portrait";
@@ -67,6 +68,8 @@ function composite(map: OlMap, size: number[]): HTMLCanvasElement {
     const parent = canvas.parentElement as HTMLElement | null;
     const opacity = parent?.style.opacity || canvas.style.opacity;
     ctx.globalAlpha = opacity === "" || opacity === undefined ? 1 : Number(opacity);
+    // tryb mieszania warstwy (klasa blend-* z vectorImages.ts → mix-blend-mode w styles.css)
+    ctx.globalCompositeOperation = compositeOperation(parent ? getComputedStyle(parent).mixBlendMode : null);
     const t = canvas.style.transform;
     const m = t ? t.match(/^matrix\(([^(]*)\)$/)?.[1].split(",").map(Number) : null;
     const matrix = m ?? [parseFloat(canvas.style.width) / canvas.width, 0, 0, parseFloat(canvas.style.height) / canvas.height, 0, 0];
@@ -74,6 +77,7 @@ function composite(map: OlMap, size: number[]): HTMLCanvasElement {
     ctx.drawImage(canvas, 0, 0);
   });
   ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   return out;
 }
@@ -110,14 +114,19 @@ export async function renderPrintMap(src: PrintSource, o: PrintOptions, onProgre
     }));
   }
   if (vectors.length && src.config.slug) {
-    layers.push(new ImageLayer({
-      // DPI: QGIS Server skaluje grubości linii i symbole do rozdzielczości wydruku
-      source: new ImageWMS({
-        url: "/ows", crossOrigin: "anonymous", ratio: 1, serverType: "qgis", hidpi: false,
-        params: { PROJECT: src.config.slug, VERSION: "1.1.1", FORMAT: "image/png", TRANSPARENT: "true",
-          LAYERS: vectors.join(","), DPI: o.dpi },
-      }),
-    }));
+    // jak na mapie: osobne obrazy dla warstw z trybem mieszania / suwakiem krycia (vectorImages.ts)
+    for (const img of vectorImages(src.config, vectors)) {
+      layers.push(new ImageLayer({
+        className: blendClass(img.blend),
+        opacity: img.opacityKey ? (src.opacity[img.opacityKey] ?? 100) / 100 : 1,
+        // DPI: QGIS Server skaluje grubości linii i symbole do rozdzielczości wydruku
+        source: new ImageWMS({
+          url: "/ows", crossOrigin: "anonymous", ratio: 1, serverType: "qgis", hidpi: false,
+          params: { PROJECT: src.config.slug, VERSION: "1.1.1", FORMAT: "image/png", TRANSPARENT: "true",
+            LAYERS: img.layers.join(","), DPI: o.dpi },
+        }),
+      }));
+    }
   }
 
   // Skala: zadana albo taka, by zmieścić cały widoczny obszar; bez przyciągania do poziomów kafli

@@ -76,7 +76,7 @@ def _check_item(checked: bool, enabled: bool = True) -> QTableWidgetItem:
 
 
 class FiaDialog(QDialog):
-    LAYER_COLS = ["Warstwa", "Edycja", "Zdjęcia / pliki", "Popup", "Tylko w QGIS", "Stan"]
+    LAYER_COLS = ["Warstwa", "Edycja", "Zdjęcia / pliki", "Popup", "Tylko w QGIS", "Suwak krycia", "Stan"]
 
     def __init__(self, iface, parent=None):
         super().__init__(parent)
@@ -118,7 +118,7 @@ class FiaDialog(QDialog):
         self.layer_table = QTableWidget(0, len(self.LAYER_COLS))
         self.layer_table.setHorizontalHeaderLabels(self.LAYER_COLS)
         self.layer_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.layer_table.horizontalHeader().setSectionResizeMode(5, QHeaderView.ResizeMode.Stretch)
+        self.layer_table.horizontalHeader().setSectionResizeMode(6, QHeaderView.ResizeMode.Stretch)
         self.layer_table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.layer_table.itemChanged.connect(self._on_layer_item_changed)
         self._fill_layers()
@@ -126,7 +126,9 @@ class FiaDialog(QDialog):
         lay.addWidget(QLabel(
             "Pola, aliasy, widżety formularza, relacje i wydruki są odczytywane automatycznie z projektu.\n"
             "Tutaj wskazujesz tylko, co ma być edytowalne w portalu. Zdjęcia i pliki: widżet „Załącznik” "
-            "w polu albo tabela w relacji (docs/user/zalaczniki.md)."))
+            "w polu albo tabela w relacji (docs/user/zalaczniki.md).\n"
+            "„Suwak krycia” — przezroczystość warstwy wektorowej ustawiana w portalu (osobny obraz z serwera). "
+            "Tryb mieszania (np. Mnożenie) portal bierze ze stylu warstwy."))
         lay.addWidget(self.layer_table)
         return w
 
@@ -151,6 +153,10 @@ class FiaDialog(QDialog):
             self.layer_table.setItem(row, 2, att)
             self.layer_table.setItem(row, 3, _check_item(c.get("popup", True), isinstance(lyr, QgsVectorLayer)))
             self.layer_table.setItem(row, 4, _check_item(c.get("hidden", False)))
+            slider = _check_item(c.get("opacity_slider", False), isinstance(lyr, QgsVectorLayer))
+            slider.setToolTip("Suwak przezroczystości przy warstwie w portalu — warstwa rysowana osobnym obrazem "
+                              "(jedno zapytanie do serwera więcej przy każdym przesunięciu mapy)")
+            self.layer_table.setItem(row, 5, slider)
             self._update_layer_status(row)
         self.layer_table.blockSignals(False)
 
@@ -166,7 +172,7 @@ class FiaDialog(QDialog):
         if worst:
             item.setForeground(LEVEL_COLORS[worst])
         self.layer_table.blockSignals(True)
-        self.layer_table.setItem(row, 5, item)
+        self.layer_table.setItem(row, 6, item)
         self.layer_table.blockSignals(False)
 
     def _on_layer_item_changed(self, item: QTableWidgetItem):
@@ -529,6 +535,7 @@ class FiaDialog(QDialog):
                 "editable": self.layer_table.item(row, 1).checkState() == Qt.CheckState.Checked,
                 "popup": self.layer_table.item(row, 3).checkState() == Qt.CheckState.Checked,
                 "hidden": self.layer_table.item(row, 4).checkState() == Qt.CheckState.Checked,
+                "opacity_slider": self.layer_table.item(row, 5).checkState() == Qt.CheckState.Checked,
             }
         rules = self.scope_tab.layer_rules()
         for lid, rule in rules.items():

@@ -93,6 +93,14 @@ Warstwy, które w projekcie QGIS służą tylko do pracy (np. ortofoto), zaznacz
 Raporty dla obiektu (atlas) używają warstw zapisanych w układzie wydruku, więc ortofoto w nich
 zostaje. Wydruk widoku mapy zawiera tylko warstwy włączone w WebUI, na razie bez podkładu z katalogu.
 
+Wektory WebUI pobiera zwykle **jednym obrazem WMS** na widok (`web/src/vectorImages.ts`). Osobny obraz
+dostaje warstwa z **trybem mieszania** w stylu QGIS (`<blendMode>`, np. Mnożenie → CSS `mix-blend-mode:
+multiply`) albo z **suwakiem krycia** zaznaczonym w Fii (`opacity_slider` w `.portal.json`): w obrazie
+wspólnym QGIS Server mieszałby ją z przezroczystym tłem, a krycie objęłoby wszystkie wektory. Mieszanie
+z rastrami i podkładem robi przeglądarka; wydruk w układzie Sophii przenosi je na kanwę
+(`globalCompositeOperation`), szablon QGIS (GetPrint) — sam QGIS Server. Odejmowanie nie ma odpowiednika
+w przeglądarce (rysowane normalnie). Każdy taki obraz to jedno zapytanie więcej przy przesunięciu mapy.
+
 ## Rastry z wielu GeoTIFF
 
 * **Grupa jako mozaika** — grupa w drzewie oznaczona w `.portal.json` → w portalu jeden przełącznik, do WMS

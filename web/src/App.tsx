@@ -812,8 +812,10 @@ export default function App() {
                 editableIds={editableIds} editLayerId={editLayerId}
                 onEditLayer={chooseEditLayer} tableIds={tableIds} onOpenTable={setTableLayerId}
                 rasterKey={(n) => {
+                  // suwak krycia: rastry i mozaiki zawsze, wektory — gdy włączony w Fii (osobny obraz WMS)
+                  const l = n.kind === "layer" && n.layer_id ? config.layers[n.layer_id] : null;
                   const wms = n.kind === "raster_group" ? n.name
-                    : n.kind === "layer" && n.layer_id && config.layers[n.layer_id]?.type === "raster" ? config.layers[n.layer_id].wms_name : null;
+                    : l && (l.type === "raster" || l.opacity_slider) ? l.wms_name : null;
                   return wms ? `${config.slug}/${wms}` : null;
                 }}
                 opacityOf={(k) => opacity[k] ?? 100} onOpacity={setOpacityKey} sliders={treeSliders}

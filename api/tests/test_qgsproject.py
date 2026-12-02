@@ -46,6 +46,7 @@ QGS = """<!DOCTYPE qgis>
       <aliases><alias field="numer" name="Numer działki" index="1"/></aliases>
       <constraints><constraint field="numer" notnull_strength="1" unique_strength="0" constraints="1"/></constraints>
       <editable><field name="id" editable="0"/><field name="numer" editable="1"/></editable>
+      <blendMode>6</blendMode>
     </maplayer>
     <maplayer type="vector" geometry="No geometry">
       <id>wlasciciele_1</id>
@@ -89,8 +90,9 @@ def project_path(tmp_path: Path) -> Path:
     with zipfile.ZipFile(path, "w") as zf:
         zf.writestr("ewid.qgs", QGS)
     (tmp_path / "ewid.portal.json").write_text(json.dumps({
-        "layers": {"dzialki_1": {"editable": True},
-                   "bez_service": {"editable": True}},
+        "layers": {"dzialki_1": {"editable": True, "opacity_slider": True},
+                   "bez_service": {"editable": True},
+                   "orto_a": {"opacity_slider": True}},
         "raster_groups": ["Ortofotomapa 2024"],
         "reports": [{"layout": "Mapa A4", "enabled": False}],
     }), "utf-8")
@@ -119,6 +121,22 @@ def test_load_project(project_path: Path):
     kinds = {c.name: c.kind for c in p.tree.children}
     assert kinds == {"Ewidencja": "group", "Ortofotomapa 2024": "raster_group"}
     assert [(r.layout, r.layer_id) for r in p.reports] == [("Karta działki", "dzialki_1")]
+
+
+def test_blend_mode_and_opacity_slider(project_path: Path):
+    from app.qgsproject import layer_blend_mode
+
+    p = get_project(project_path)
+    # Mnożenie z QGIS (<blendMode>6) → CSS multiply; brak znacznika → tryb normalny
+    assert p.layers["dzialki_1"].blend_mode == "multiply"
+    assert p.layers["wlasciciele_1"].blend_mode is None
+    # suwak krycia z Fii tylko dla wektorów (rastry mają suwak zawsze)
+    assert p.layers["dzialki_1"].opacity_slider and not p.layers["wlasciciele_1"].opacity_slider
+    assert not p.layers["orto_a"].opacity_slider
+    # odejmowanie (12) — bez odpowiednika w CSS; tryby przycinania i śmieci — normalny
+    for raw in ("0", "12", "17", "x"):
+        assert layer_blend_mode(etree.fromstring(f"<maplayer><blendMode>{raw}</blendMode></maplayer>")) is None
+    assert layer_blend_mode(etree.fromstring("<maplayer><blendMode>2</blendMode></maplayer>")) == "screen"
 
 
 def test_raster_tile_format():

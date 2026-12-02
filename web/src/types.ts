@@ -38,6 +38,8 @@ export interface LayerInfo {
   wms_name: string;
   type: "vector" | "raster";
   tile_format: string | null;        // rastry: kafle WMS w tym formacie; wektory: null (bez kafli)
+  blend_mode?: string | null;        // tryb mieszania ze stylu QGIS (CSS mix-blend-mode) — osobny obraz WMS
+  opacity_slider?: boolean;          // wektory: suwak krycia (Fia) — osobny obraz WMS
   attribution: string | null;        // QGIS Server → Atrybucja (albo Metadane → Prawa)
   attribution_url: string | null;
   geometry_type: "Point" | "Line" | "Polygon" | null;

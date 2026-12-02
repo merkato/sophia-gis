@@ -92,6 +92,18 @@ button.block, .reports .button { display: block; width: 100%; text-align: left; 
 .tree-row label { flex: 1; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .twisty { width: 18px; border: none; background: none; padding: 0; color: var(--muted); }
 .raster::after { content: " ▦"; color: var(--muted); }
+/* tryb mieszania warstw wektorowych ze stylu QGIS (vectorImages.ts) — z rastrami i podkładem pod spodem */
+.ol-layer.blend-multiply { mix-blend-mode: multiply; }
+.ol-layer.blend-screen { mix-blend-mode: screen; }
+.ol-layer.blend-overlay { mix-blend-mode: overlay; }
+.ol-layer.blend-darken { mix-blend-mode: darken; }
+.ol-layer.blend-lighten { mix-blend-mode: lighten; }
+.ol-layer.blend-color-dodge { mix-blend-mode: color-dodge; }
+.ol-layer.blend-color-burn { mix-blend-mode: color-burn; }
+.ol-layer.blend-hard-light { mix-blend-mode: hard-light; }
+.ol-layer.blend-soft-light { mix-blend-mode: soft-light; }
+.ol-layer.blend-difference { mix-blend-mode: difference; }
+.ol-layer.blend-plus-lighter { mix-blend-mode: plus-lighter; }
 /* legenda warstw wektorowych: lista z GetLegendGraphic JSON, symbole klas jako obrazy 2× (54×31 → 27×15,5) */
 .tree ul.legend { margin: 0 0 4px; font-size: 12px; }
 .legend li { display: flex; align-items: center; gap: 6px; min-height: 19px; line-height: 1.2; }

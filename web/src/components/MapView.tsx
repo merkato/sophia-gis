@@ -30,6 +30,7 @@ import { api } from "../api";
 import type { Basemap, GeoJSONFeature, ProjectConfig, TreeNode } from "../types";
 import { PNG8, basemapLayer, ensureBasemapProjections, tileGridFor } from "../tiles";
 import { attributionHtml, projectAttributions } from "../attribution";
+import { blendClass, vectorImages } from "../vectorImages";
 import { attachEditLabels, startMeasure } from "../measure";
 
 // --- Kafle rastrów
@@ -48,6 +49,18 @@ export function tileFormats(config: ProjectConfig): Map<string, string> {
   };
   walk(config.tree);
   return out;
+}
+
+/** Obraz wektorów: rozdzielczość 1:1 także na ekranach HiDPI (2× = 4× pikseli do narysowania w QGIS Server
+ * przy każdym przesunięciu) i mały zapas wokół widoku — analiza wydajności 22.11, docs/TODO.md. */
+function vectorWms(project: string): ImageWMS {
+  return new ImageWMS({
+    url: "/ows",
+    params: { PROJECT: project, VERSION: "1.1.1", FORMAT: "image/png", TRANSPARENT: "true", LAYERS: "" },
+    ratio: 1.1,
+    hidpi: false,
+    serverType: "qgis",
+  });
 }
 
 export type Tool = "identify" | "select" | "draw" | "modify" | "split" | "ring" | "fillring" | "delring"
@@ -165,7 +178,8 @@ export function MapView(props: Props) {
   const { config, wmsLayers, editLayerId, tool, reloadToken, mapRef } = props;
   const divRef = useRef<HTMLDivElement>(null);
   const wmsRef = useRef<ImageWMS | null>(null);
-  const wmsLayerRef = useRef<ImageLayer<ImageWMS> | null>(null);
+  const vectorGroupRef = useRef<LayerGroup | null>(null);              // obrazy wektorów (vectorImages.ts)
+  const vectorLayersRef = useRef(new Map<string, ImageLayer<ImageWMS>>());
   const rasterGroupRef = useRef<LayerGroup | null>(null);
   const basemapGroupRef = useRef<LayerGroup | null>(null);
   const basemapLayersRef = useRef(new Map<string, TileLayer>());
@@ -187,18 +201,11 @@ export function MapView(props: Props) {
 
   // --- mapa: tworzona raz na projekt
   useEffect(() => {
-    const wms = new ImageWMS({
-      url: "/ows",
-      params: { PROJECT: config.slug, VERSION: "1.1.1", FORMAT: "image/png", TRANSPARENT: "true", LAYERS: "" },
-      // jeden obraz wektorów na widok: rozdzielczość 1:1 także na ekranach HiDPI (2× = 4× pikseli do narysowania
-      // w QGIS Server przy każdym przesunięciu) i mały zapas wokół widoku — analiza wydajności 22.11, docs/TODO.md
-      ratio: 1.1,
-      hidpi: false,
-      serverType: "qgis",
-    });
-    wmsRef.current = wms;
-    const wmsLayer = new ImageLayer({ source: wms, visible: false });
-    wmsLayerRef.current = wmsLayer;
+    // źródło tylko do identyfikacji (GetFeatureInfo) — obrazy wektorów tworzy efekt widocznych warstw
+    wmsRef.current = vectorWms(config.slug);
+    const vectorGroup = new LayerGroup();
+    vectorGroupRef.current = vectorGroup;
+    vectorLayersRef.current = new Map();
     const rasterGroup = new LayerGroup();
     rasterGroupRef.current = rasterGroup;
     const basemapGroup = new LayerGroup();
@@ -213,7 +220,7 @@ export function MapView(props: Props) {
         basemapGroup,
         fileLayerRef.current = new ImageLayer<ImageStatic>({ visible: false }),
         rasterGroup,
-        wmsLayer,
+        vectorGroup,
         editLayerRef.current = new VectorLayer({
           source: editSourceRef.current,
           style: (f) => (markedRef.current.has(String(f.getId())) ? markStyle : editStyle),
@@ -274,11 +281,12 @@ export function MapView(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fileRaster?.url, fileRaster?.crs, fileRaster?.extent?.join(","), config.slug]);
 
-  // --- widoczne warstwy: rastry jako kafle (każdy osobno), wektory jednym obrazem WMS na wierzchu
+  // --- widoczne warstwy: rastry jako kafle (każdy osobno), wektory obrazami WMS na wierzchu — zwykle jednym,
+  // osobnym dla warstw z trybem mieszania albo suwakiem krycia (vectorImages.ts)
   useEffect(() => {
-    const wms = wmsRef.current;
     const group = rasterGroupRef.current;
-    if (!wms || !group) return;
+    const vgroup = vectorGroupRef.current;
+    if (!group || !vgroup) return;
     const formats = tileFormats(config);
     const tileGrid = tileGridFor(crs);
     const tiled: TileLayer<TileWMS>[] = [];
@@ -308,9 +316,23 @@ export function MapView(props: Props) {
       tiled.push(layer);
     }
     group.setLayers(new Collection(tiled));
-    wms.setAttributions(attributionHtml(projectAttributions(config, vectors)));
-    wmsLayerRef.current?.setVisible(vectors.length > 0);
-    wms.updateParams({ LAYERS: vectors.join(","), _t: reloadToken });
+    const images = vectorImages(config, vectors).map((img) => {
+      let layer = vectorLayersRef.current.get(img.key);
+      if (!layer || layer.getClassName() !== blendClass(img.blend)) {
+        layer = new ImageLayer({ className: blendClass(img.blend), source: vectorWms(config.slug) });
+        vectorLayersRef.current.set(img.key, layer);
+      }
+      const src = layer.getSource()!;
+      src.setAttributions(attributionHtml(projectAttributions(config, img.layers)));
+      const p = src.getParams();
+      // nowe zapytanie tylko przy zmianie warstw albo odświeżeniu — nie przy ruchu suwaka krycia
+      if (p.LAYERS !== img.layers.join(",") || p._t !== reloadToken) {
+        src.updateParams({ LAYERS: img.layers.join(","), _t: reloadToken });
+      }
+      layer.setOpacity(img.opacityKey ? (props.opacity[img.opacityKey] ?? 100) / 100 : 1);
+      return layer;
+    });
+    vgroup.setLayers(new Collection(images));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wmsLayers, reloadToken, config.slug, config.version, props.opacity]);
 
@@ -475,7 +497,7 @@ export function MapView(props: Props) {
           .sort((a, b) => wmsLayers.indexOf(b) - wmsLayers.indexOf(a));
         if (!queryable.length) return;
         const url = wms.getFeatureInfoUrl(evt.coordinate, map.getView().getResolution()!, crs, {
-          INFO_FORMAT: "application/json", QUERY_LAYERS: queryable.join(","), FEATURE_COUNT: 10,
+          LAYERS: queryable.join(","), INFO_FORMAT: "application/json", QUERY_LAYERS: queryable.join(","), FEATURE_COUNT: 10,
           FI_POINT_TOLERANCE: 12, FI_LINE_TOLERANCE: 8, FI_POLYGON_TOLERANCE: 4, WITH_GEOMETRY: "false",
         });
         if (!url) return;

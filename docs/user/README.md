@@ -42,8 +42,14 @@ Zasady ogólne, wspólne dla wszystkich tematów:
 - **◐ Przezroczystość** — przy włączonych warstwach rastrowych (skany, mozaiki VRT), przy wybranym
   podkładzie i włączonych nakładkach. Kliknięcie rozwija suwak (0–100%), ↺ wraca do pełnego krycia.
   Ustawienie pamięta ta przeglądarka; uwzględnia je też wydruk w układzie Sophii.
-- Warstwy wektorowe (punkty, linie, poligony) rysuje QGIS Server jednym obrazem — ich wygląd,
-  także przezroczystość, ustawiasz w stylu warstwy w QGIS.
+- Warstwy wektorowe (punkty, linie, poligony) rysuje QGIS Server — ich wygląd, także stałą
+  przezroczystość, ustawiasz w stylu warstwy w QGIS.
+- **Tryb mieszania** ze stylu warstwy (Symbologia → Renderowanie warstwy → Mieszanie, np. **Mnożenie**)
+  działa w portalu jak w QGIS: warstwa miesza się ze skanami, mozaikami i podkładem pod nią — przydatne
+  przy wektoryzacji map historycznych (wypełnienia barwią skan, a jego rysunek i napisy zostają widoczne).
+  Wyjątek: Odejmowanie (rysowane normalnie).
+- **◐ przy warstwie wektorowej** — gdy w Fii zaznaczono dla niej **„Suwak krycia”**. Tak jak przy
+  rastrach: ustawienie pamięta ta przeglądarka i uwzględnia je wydruk w układzie Sophii.
 - **Legenda** warstw wektorowych jest w drzewie, jak w QGIS: przy stylu z jednym symbolem — ikona przed
   nazwą warstwy, przy stylu kategoryzowanym / stopniowanym / regułowym — klasy pod warstwą, zwijane ▸ / ▾.
   Rozwinięcie na starcie = stan „rozwinięta” warstwy w panelu Warstwy projektu QGIS. Legenda wyłączonej

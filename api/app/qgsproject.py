@@ -66,7 +66,9 @@ class LayerDef:
     editable: bool = False
     popup: bool = True
     hidden: bool = False
+    opacity_slider: bool = False        # wektory: suwak krycia w WebUI (Fia) — osobny obraz WMS
     tile_format: str | None = None      # rastry: format kafli w WebUI (None = wektor, bez kafli)
+    blend_mode: str | None = None       # tryb mieszania warstwy (CSS mix-blend-mode); None = normalny
     source: str | None = None           # źródło warstw WMS/WMTS/XYZ — dopasowanie podkładu z katalogu do wydruku
     attribution: str | None = None      # QGIS Server → Atrybucja (albo Metadane → Prawa): na mapie i wydruku
     attribution_url: str | None = None
@@ -84,6 +86,23 @@ class LayerDef:
 # pozostałe rastry (skany z przezroczystym tłem po przycięciu) -> 8-bitowy PNG z przezroczystością.
 TILE_JPEG = "image/jpeg"
 TILE_PNG8 = "image/png; mode=8bit"
+
+
+# Tryb mieszania warstwy (Symbologia → Renderowanie warstwy → Mieszanie; <blendMode> = QgsPainting::BlendMode)
+# → CSS mix-blend-mode. WebUI rysuje taką warstwę osobnym obrazem i miesza ją w przeglądarce z tym, co pod nią
+# (rastry, podkład) — w jednym obrazie wektorów QGIS Server mieszałby ją z przezroczystym tłem.
+# Odejmowanie (12) nie ma odpowiednika w CSS; 13+ to tryby przycinania (nie dla warstw).
+BLEND_MODES = {
+    1: "lighten", 2: "screen", 3: "color-dodge", 4: "plus-lighter", 5: "darken", 6: "multiply",
+    7: "color-burn", 8: "overlay", 9: "soft-light", 10: "hard-light", 11: "difference",
+}
+
+
+def layer_blend_mode(ml: etree._Element) -> str | None:
+    try:
+        return BLEND_MODES.get(int((ml.findtext("blendMode") or "0").strip()))
+    except ValueError:
+        return None
 
 
 def raster_tile_format(provider: str, datasource: str) -> str:
@@ -545,6 +564,7 @@ def load_project(path: Path) -> Project:
             display_expression=ml.findtext("previewExpression") or None,
         )
         lyr.attribution, lyr.attribution_url = layer_attribution(ml)
+        lyr.blend_mode = layer_blend_mode(ml)
         if lyr.type == "raster":
             lyr.tile_format = raster_tile_format(provider, ml.findtext("datasource") or "")
             if provider == "wms":
@@ -561,6 +581,7 @@ def load_project(path: Path) -> Project:
         lyr.editable = bool(over.get("editable", False)) and lyr.pg is not None and lyr.pg.key is not None
         lyr.popup = bool(over.get("popup", True))
         lyr.hidden = bool(over.get("hidden", False))
+        lyr.opacity_slider = bool(over.get("opacity_slider", False)) and lyr.type == "vector"
         if over.get("display_expression"):
             lyr.display_expression = over["display_expression"]
         layers[lid] = lyr

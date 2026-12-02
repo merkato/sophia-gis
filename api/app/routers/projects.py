@@ -66,6 +66,8 @@ async def project_config(slug: str, user: CurrentUser | None = Depends(optional_
             "wms_name": lyr.wms_name,
             "type": lyr.type,
             "tile_format": lyr.tile_format,
+            "blend_mode": lyr.blend_mode,
+            "opacity_slider": lyr.opacity_slider,
             "attribution": lyr.attribution,
             "attribution_url": lyr.attribution_url,
             "geometry_type": lyr.geometry_type,

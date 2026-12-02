@@ -15,6 +15,7 @@ from qgis.core import (
     QgsRasterLayer,
     QgsVectorLayer,
 )
+from qgis.PyQt.QtGui import QPainter
 
 LIBRARY_DIR = "rasters"     # wspólna biblioteka: <katalog>/rasters  <->  /opt/sophia/data/rasters
 
@@ -131,6 +132,11 @@ def layer_issues(layer: QgsMapLayer, want_edit: bool = False) -> list[tuple[str,
         elif layer.providerType() == "ogr":
             out.append(("warning", "Plik lokalny — na serwerze musi leżeć w tej samej ścieżce względnej"))
         out.extend(_resource_field_issues(layer))
+        mode = layer.blendMode()
+        if mode != QPainter.CompositionMode.CompositionMode_SourceOver:
+            name = getattr(mode, "name", str(mode)).replace("CompositionMode_", "")
+            out.append(("info", f"Tryb mieszania warstwy ({name}) — w portalu osobny obraz, mieszany z rastrami "
+                                "i podkładem w przeglądarce (bez odejmowania)"))
         props = layer.serverProperties() if hasattr(layer, "serverProperties") else layer
         if not props.shortName() and (not layer.name().isascii() or " " in layer.name()):
             out.append(("info", "Brak nazwy krótkiej (shortname) — WMS użyje pełnej nazwy warstwy"))

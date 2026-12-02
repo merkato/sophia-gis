@@ -22,7 +22,7 @@ interface Props {
   onEditLayer: (id: string | null) => void;
   tableIds: Set<string>;               // warstwy PostGIS — mają tabelę atrybutów
   onOpenTable: (id: string) => void;
-  rasterKey: (node: TreeNode) => string | null;   // nazwa WMS warstwy rastrowej / mozaiki (null = wektor, grupa)
+  rasterKey: (node: TreeNode) => string | null;   // klucz suwaka krycia: raster / mozaika / wektor z suwakiem (null = brak)
   opacityOf: (key: string) => number;             // krycie 0–100
   onOpacity: (key: string, v: number) => void;
   sliders: ReturnType<typeof useOpenSliders>;
