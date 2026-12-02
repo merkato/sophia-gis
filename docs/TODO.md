@@ -135,6 +135,9 @@ Do zrobienia: etap 8 na serwerze po wdrożeniu (wymaga montowania `data/rasters`
 - ✔️ Pasek: narzędzia edycji dopiero po wybraniu warstwy edycyjnej i tylko te, na które pozwalają prawa i typ geometrii.
 - ✔️ Zakładki formularza wyglądają jak zakładki (nie jak linki); sama „Atrybuty” — bez paska zakładek.
 - ✔️ `host.onFeatureChange` — wtyczki dostają zapis / usunięcie obiektu (odświeżenie okien).
+- ✔️ 0.10.12: legenda warstw wektorowych w drzewie warstw (`LayerLegend`): lista klas z GetLegendGraphic JSON
+  (opisy jako tekst — kolory za motywem), symbole klas jako obrazy 2× (`RULE`, 7×4 mm przy 192 dpi; JSON daje
+  tylko 16×16 px), jeden symbol — ikona przy nazwie; zwijana jak grupa, stan początkowy z `expanded` warstwy.
 - ✔️ 0.10.11: komunikaty błędów zapisu po polsku, z tym, co poprawić (`app.dberrors`): komentarz ograniczenia
   w bazie albo opis ogólny (powtórzona wartość z polami i wartościami, wymagane pole, powiązane rekordy, za długi tekst,
   zły format liczby / daty); także błędy formatu wartości (dotąd błąd 500), cofanie w historii i rekordy powiązane.

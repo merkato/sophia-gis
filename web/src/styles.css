@@ -92,6 +92,13 @@ button.block, .reports .button { display: block; width: 100%; text-align: left; 
 .tree-row label { flex: 1; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .twisty { width: 18px; border: none; background: none; padding: 0; color: var(--muted); }
 .raster::after { content: " ▦"; color: var(--muted); }
+/* legenda warstw wektorowych: lista z GetLegendGraphic JSON, symbole klas jako obrazy 2× (54×31 → 27×15,5) */
+.tree ul.legend { margin: 0 0 4px; font-size: 12px; }
+.legend li { display: flex; align-items: center; gap: 6px; min-height: 19px; line-height: 1.2; }
+.legend .sym { width: 27px; height: 15.5px; flex: none; }
+.legend .sym.small { width: 16px; height: 16px; margin: 0 5.5px; }
+.legend-icon { width: 16px; height: 16px; flex: none; }
+.legend.off, .legend-icon.off { opacity: .45; }
 .edit-btn { border: none; background: none; padding: 0 6px; color: var(--muted); }
 .edit-btn.active { color: var(--edit); background: none; }
 

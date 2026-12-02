@@ -816,7 +816,11 @@ export default function App() {
                     : n.kind === "layer" && n.layer_id && config.layers[n.layer_id]?.type === "raster" ? config.layers[n.layer_id].wms_name : null;
                   return wms ? `${config.slug}/${wms}` : null;
                 }}
-                opacityOf={(k) => opacity[k] ?? 100} onOpacity={setOpacityKey} sliders={treeSliders} />
+                opacityOf={(k) => opacity[k] ?? 100} onOpacity={setOpacityKey} sliders={treeSliders}
+                legendOf={(n) => {
+                  const l = n.kind === "layer" && n.layer_id ? config.layers[n.layer_id] : null;
+                  return l?.type === "vector" && l.geometry_type ? { project: config.slug, wms: l.wms_name } : null;
+                }} />
 
 
             </>

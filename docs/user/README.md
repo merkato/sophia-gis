@@ -44,6 +44,11 @@ Zasady ogólne, wspólne dla wszystkich tematów:
   Ustawienie pamięta ta przeglądarka; uwzględnia je też wydruk w układzie Sophii.
 - Warstwy wektorowe (punkty, linie, poligony) rysuje QGIS Server jednym obrazem — ich wygląd,
   także przezroczystość, ustawiasz w stylu warstwy w QGIS.
+- **Legenda** warstw wektorowych jest w drzewie, jak w QGIS: przy stylu z jednym symbolem — ikona przed
+  nazwą warstwy, przy stylu kategoryzowanym / stopniowanym / regułowym — klasy pod warstwą, zwijane ▸ / ▾.
+  Rozwinięcie na starcie = stan „rozwinięta” warstwy w panelu Warstwy projektu QGIS. Legenda wyłączonej
+  warstwy jest wyszarzona. Nazwy klas i symbole pochodzą wprost ze stylu warstwy w projekcie
+  (zmiana stylu → publikacja z Fii → odświeżenie strony).
 
 ### Formularz obiektu
 - Formularz otwiera się jako **okno nad mapą**. Przesuwasz je, ciągnąc za nagłówek, a dwuklik

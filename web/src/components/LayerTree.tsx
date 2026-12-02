@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { IconTable } from "./Icons";
+import { LegendList, useLegend } from "./LayerLegend";
 import { OpacityButton, OpacityRow, useOpenSliders } from "./OpacitySlider";
 import type { TreeNode } from "../types";
 
@@ -25,6 +26,7 @@ interface Props {
   opacityOf: (key: string) => number;             // krycie 0–100
   onOpacity: (key: string, v: number) => void;
   sliders: ReturnType<typeof useOpenSliders>;
+  legendOf: (node: TreeNode) => { project: string; wms: string } | null;   // warstwy wektorowe — legenda z QGIS Server
 }
 
 function Node({ node, parent, depth, ...p }: Props & { node: TreeNode; parent: TreeNode | null; depth: number }) {
@@ -34,17 +36,24 @@ function Node({ node, parent, depth, ...p }: Props & { node: TreeNode; parent: T
   const isGroup = node.kind === "group";
   const radio = parent?.mutually_exclusive;
   const rkey = p.rasterKey(node);
+  const lsrc = p.legendOf(node);
+  const legend = useLegend(lsrc?.project ?? null, lsrc?.wms ?? null);
+  const classes = legend?.items.length ? legend.items : null;   // klasy / reguły — rozwijane jak grupa
+  const foldable = isGroup || !!classes;
 
   return (
     <li>
       <div className="tree-row" style={{ paddingLeft: depth * 14 }}>
-        {isGroup ? (
-          <button className="twisty" onClick={() => setOpen(!open)} aria-label={open ? "Zwiń" : "Rozwiń"}>
+        {foldable ? (
+          <button className="twisty" onClick={() => setOpen(!open)}
+            aria-label={isGroup ? (open ? "Zwiń" : "Rozwiń") : (open ? "Zwiń legendę" : "Rozwiń legendę")}
+            title={isGroup ? undefined : open ? "Zwiń legendę" : "Rozwiń legendę"}>
             {open ? "▾" : "▸"}
           </button>
         ) : <span className="twisty" />}
         <label>
           <input type={radio ? "radio" : "checkbox"} checked={checked} onChange={() => p.onToggle(node, parent)} />
+          {legend?.icon && <img className={`legend-icon${checked ? "" : " off"}`} src={legend.icon} alt="" />}
           <span className={node.kind === "raster_group" ? "raster" : ""}>{node.name}</span>
         </label>
         {rkey && checked && (
@@ -66,6 +75,7 @@ function Node({ node, parent, depth, ...p }: Props & { node: TreeNode; parent: T
       {rkey && checked && p.sliders.isOpen(rkey) && (
         <OpacityRow value={p.opacityOf(rkey)} onChange={(v) => p.onOpacity(rkey, v)} indent={depth * 14 + 40} />
       )}
+      {classes && open && <LegendList items={classes} off={!checked} indent={depth * 14 + 42} />}
       {isGroup && open && (
         <ul>
           {node.children.map((c) => (
