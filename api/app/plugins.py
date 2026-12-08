@@ -49,6 +49,7 @@ class Plugin:
     menu: str | None = None                            # krótka nazwa menu wtyczki w panelu (web.menu)
     pages: list[dict] = field(default_factory=list)    # [{"id", "title", "capability"}]
     windows: list[dict] = field(default_factory=list)  # okna z górnego paska: [{"id", "title", "capability"}]
+    windows_in_project: str | None = None              # id ustawienia typu project: przyciski okien tylko w tym projekcie
     settings: list[dict] = field(default_factory=list)  # [{"id", "title", "type": "text"|"project", "description"}]
     protected: list = field(default_factory=list)      # reguły obiektów chronionych (app/protection.py)
     error: str | None = None                           # wtyczka nie załadowana (manifest, zgodność, import)
@@ -118,6 +119,7 @@ def read_manifest(path: Path) -> Plugin:
     plugin.menu = (web.get("menu") or "").strip() or None
     plugin.pages = [p for p in web.get("pages") or [] if isinstance(p, dict) and p.get("id")]
     plugin.windows = [w for w in web.get("windows") or [] if isinstance(w, dict) and w.get("id")]
+    plugin.windows_in_project = (web.get("windowsInProject") or "").strip() or None
     plugin.settings = [s for s in m.get("settings") or [] if isinstance(s, dict) and s.get("id")
                        and s.get("type", "text") in ("text", "project", "users")]
     try:
@@ -136,7 +138,8 @@ def discover(plugins_dir: Path) -> dict[str, Plugin]:
     if not plugins_dir.is_dir():
         return found
     for d in sorted(plugins_dir.iterdir()):
-        if d.is_dir() and (d / MANIFEST).is_file():
+        # katalogi ukryte (np. „.wylaczenia.old” — kopia z podmiany wtyczki) nie są wtyczkami
+        if d.is_dir() and not d.name.startswith(".") and (d / MANIFEST).is_file():
             found[d.name] = read_manifest(d)
     # zależności: brakująca albo w złej wersji, albo sama z błędem → błąd (powtarzane do stabilizacji)
     changed = True

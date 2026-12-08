@@ -16,6 +16,7 @@ export interface PluginInfo {
   web: string | null;           // adres modułu ES (null = wtyczka bez interfejsu)
   pages: PluginPage[];          // strony w panelu administracji, które użytkownik może otworzyć
   windows?: PluginPage[];       // okna otwierane z górnego paska (nad mapą)
+  windows_project?: string | null;   // przyciski okien tylko w tym projekcie (web.windowsInProject; Sophia ≥ 0.10.13)
 }
 
 export interface SophiaHost {

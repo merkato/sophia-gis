@@ -181,6 +181,9 @@ otwierane z kodu: `host.openWindow("drzewo", { props: { id: 7 }, title: "Decyzja
 Układ górnego paska (Sophia ≥ 0.8): `"order": 100` — kolejność przycisków (rosnąco, brak = 500, także między
 wtyczkami); `"menu": "Decyzje"` — okna o tej samej nazwie menu (także z różnych wtyczek) trafiają do jednego menu
 rozwijanego na miejscu pierwszego z nich. Gdy użytkownik ma dostęp tylko do jednego okna z menu — zwykły przycisk.
+Sophia ≥ 0.10.13: `"web": {"windowsInProject": "projekt"}` — id ustawienia typu `project`: przyciski okien wtyczki
+w górnym pasku tylko, gdy w mapie otwarty jest ten projekt (puste ustawienie — wszędzie). Okna otwierane z kodu
+(`host.openWindow`) działają w każdym projekcie. Katalogi w `plugins/` zaczynające się od „.” są pomijane.
 
 **Element w pasku narzędzi** (Sophia ≥ 0.8): `register` może zwrócić `toolbar: Komponent` (props `{ host }`) — np. pole
 wyszukiwania po prawej stronie paska narzędzi pod górnym paskiem. Klasa `toolbar-field` daje układ „etykieta, pole,

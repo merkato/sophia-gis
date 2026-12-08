@@ -204,7 +204,8 @@ export default function App() {
   // wtyczki z uprawnieniami zalogowanego (strony w administracji)
   const [plugins, setPlugins] = useState<PluginInfo[]>([]);
   const pluginPages = plugins.some((p) => p.pages.length > 0);
-  const pluginWindows = plugins.flatMap((p) => (p.windows ?? []).filter((w) => w.toolbar !== false).map((w) => ({ plugin: p, w })));
+  const pluginWindows = plugins.filter((p) => !p.windows_project || p.windows_project === slug)
+    .flatMap((p) => (p.windows ?? []).filter((w) => w.toolbar !== false).map((w) => ({ plugin: p, w })));
   const theme = useTheme(slug);
   // panel warstw wg wyglądu (ogólnie albo dla projektu) — przy wczytaniu i zmianie projektu; na wąskim ekranie zamknięty
   useEffect(() => {

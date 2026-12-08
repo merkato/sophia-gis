@@ -27,12 +27,17 @@ async def my_plugins(user: CurrentUser | None = Depends(optional_user)):
     out = []
     for pid, caps in sorted((await plugins.user_capabilities(user)).items()):
         p = plugins.REGISTRY[pid]
+        # web.windowsInProject: przyciski okien w górnym pasku tylko w projekcie z ustawienia wtyczki
+        # (niewskazany projekt — wszędzie, jak bez tego pola)
+        windows_project = ((await plugins.get_settings_for(pid)).get(p.windows_in_project) or None
+                           if p.windows_in_project else None)
         out.append({
             "id": p.id, "name": p.name, "menu": p.menu or p.name.split(" — ")[0], "version": p.version,
             "capabilities": sorted(caps),
             "web": f"/api/plugins/{p.id}/web/{p.web_entry}?v={p.version}" if p.web_entry else None,
             "pages": [pg for pg in p.pages if not pg.get("capability") or pg["capability"] in caps],
             "windows": [w for w in p.windows if not w.get("capability") or w["capability"] in caps],
+            "windows_project": windows_project,
         })
     return out
 
