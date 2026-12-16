@@ -379,8 +379,18 @@ ul.plain li { padding: 4px 0; }
 .related-table { max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
 .related-table table { width: 100%; font-size: 0.92em; }
 
-/* akcje wtyczek w formularzu obiektu */
-.feature-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 4px 0 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+/* akcje wtyczek w formularzu obiektu — klawisze w jednym wierszu (przy wąskim oknie przewijane w poziomie) */
+.feature-actions { display: flex; flex-wrap: nowrap; gap: 6px; padding: 2px 0 8px; border-bottom: 1px solid var(--line);
+  margin-bottom: 8px; overflow-x: auto; scrollbar-width: thin; }
+.feature-actions button.link, .related-inline h4 button.link {
+  display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 1px 9px; min-height: 24px; box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--ink); text-decoration: none;
+  font-size: 12.5px; font-weight: 400; line-height: 1.5; white-space: nowrap; vertical-align: middle;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 18%, transparent); }
+.feature-actions button.link:hover, .related-inline h4 button.link:hover {
+  border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
+.feature-actions button.link:active, .related-inline h4 button.link:active { box-shadow: none; transform: translateY(1px); }
 
 /* --- pomiar na mapie (web/src/measure.ts) */
 .measure-label { background: rgba(29, 36, 48, .85); color: #fff; padding: 3px 8px; border-radius: 5px; font-size: 12px;

@@ -138,6 +138,8 @@ Do zrobienia: etap 8 na serwerze po wdrożeniu (wymaga montowania `data/rasters`
 - ✔️ 0.10.13: `web.windowsInProject` — przyciski okien wtyczki w górnym pasku tylko w projekcie z jej ustawienia
   (typ `project`); `/api/plugins` zwraca `windows_project`. Katalogi ukryte w `plugins/` (np. `.wylaczenia.old`
   z podmiany) pomijane — wcześniej panel pokazywał je jako wtyczkę z błędem identyfikatora.
+- ✔️ 0.10.14: przyciski wtyczek w formularzu obiektu i „+ Dodaj” przy rekordach powiązanych — klawisze (ramka, tło),
+  akcje wtyczek w jednym wierszu (przy wąskim oknie przewijane w poziomie).
 - ✔️ 0.10.12: legenda warstw wektorowych w drzewie warstw (`LayerLegend`): lista klas z GetLegendGraphic JSON
   (opisy jako tekst — kolory za motywem), symbole klas jako obrazy 2× (`RULE`, 7×4 mm przy 192 dpi; JSON daje
   tylko 16×16 px), jeden symbol — ikona przy nazwie; zwijana jak grupa, stan początkowy z `expanded` warstwy.
